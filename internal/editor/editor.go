@@ -141,7 +141,7 @@ func (e *Editor) moveUp() {
 		e.cursorY--
 	}
 	e.clampCursorX()
-	e.ensureVisible(1)
+	e.ensureVisible(e.visibleHeight())
 }
 
 func (e *Editor) moveDown() {
@@ -149,7 +149,7 @@ func (e *Editor) moveDown() {
 		e.cursorY++
 	}
 	e.clampCursorX()
-	e.ensureVisible(1)
+	e.ensureVisible(e.visibleHeight())
 }
 
 func (e *Editor) moveLeft() {
@@ -160,7 +160,7 @@ func (e *Editor) moveLeft() {
 	if e.cursorY > 0 {
 		e.cursorY--
 		e.cursorX = len([]rune(e.lines[e.cursorY]))
-		e.ensureVisible(1)
+		e.ensureVisible(e.visibleHeight())
 	}
 }
 
@@ -173,7 +173,7 @@ func (e *Editor) moveRight() {
 	if e.cursorY < len(e.lines)-1 {
 		e.cursorY++
 		e.cursorX = 0
-		e.ensureVisible(1)
+		e.ensureVisible(e.visibleHeight())
 	}
 }
 
@@ -188,7 +188,7 @@ func (e *Editor) pageUp() {
 		e.cursorY -= step
 	}
 	e.clampCursorX()
-	e.ensureVisible(step)
+	e.ensureVisible(e.visibleHeight())
 }
 
 func (e *Editor) pageDown() {
@@ -203,7 +203,7 @@ func (e *Editor) pageDown() {
 		e.cursorY += step
 	}
 	e.clampCursorX()
-	e.ensureVisible(step)
+	e.ensureVisible(e.visibleHeight())
 }
 
 func (e *Editor) insertRune(r rune) {
@@ -294,6 +294,13 @@ func (e *Editor) ensureVisible(contentHeight int) {
 	if e.offsetY < 0 {
 		e.offsetY = 0
 	}
+}
+
+func (e *Editor) visibleHeight() int {
+	if e.viewportH > 0 {
+		return e.viewportH
+	}
+	return 1
 }
 
 func (e *Editor) draw(screen tcell.Screen) {
